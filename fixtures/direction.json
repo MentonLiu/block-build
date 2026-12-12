@@ -1,0 +1,21 @@
+{
+  "size": { "x": 5, "y": 3, "z": 4 },
+  "southWestBottom": { "x": 0, "y": 0, "z": 0 },
+  "key": {
+    ".": { "typeId": "minecraft:air" },
+    "G": { "typeId": "minecraft:gold_block" },
+    "R": { "typeId": "minecraft:red_concrete" },
+    "B": { "typeId": "minecraft:blue_concrete" },
+    "Y": { "typeId": "minecraft:lime_concrete" },
+    "x": { "typeId": "minecraft:oak_log", "properties": { "pillar_axis": "x" } },
+    "z": { "typeId": "minecraft:oak_log", "properties": { "pillar_axis": "z" } },
+    "y": { "typeId": "minecraft:oak_log", "properties": { "pillar_axis": "y" } },
+    "P": { "typeId": "minecraft:carved_pumpkin", "properties": { "minecraft:cardinal_direction": "east" } },
+    "T": { "typeId": "minecraft:red_glazed_terracotta", "properties": { "facing_direction": 2 } }
+  },
+  "blockLayersBottomToTop": [
+    ["GxxxR", "z.___", "z____", "B____"],
+    ["y_P_T", "_____", "_____", "_____"],
+    ["Y____", "_____", "_____", "_____"]
+  ]
+}

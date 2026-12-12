@@ -1,0 +1,21 @@
+{
+  "name": "bulidmc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "m0": "npm run build && node dist/src/cli/m0.js",
+    "test": "vitest run --dir tests"
+  },
+  "dependencies": {
+    "@minecraft/creator-tools": "0.23.0",
+    "prismarine-nbt": "2.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.0"
+  }
+}

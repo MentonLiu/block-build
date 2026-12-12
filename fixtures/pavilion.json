@@ -1,0 +1,91 @@
+{
+  "size": { "x": 9, "y": 7, "z": 9 },
+  "southWestBottom": { "x": 0, "y": 0, "z": 0 },
+  "key": {
+    ".": { "typeId": "minecraft:air" },
+    "b": { "typeId": "minecraft:stone_bricks" },
+    "p": { "typeId": "minecraft:polished_andesite" },
+    "t": { "typeId": "minecraft:deepslate_tiles" },
+    "c": { "typeId": "minecraft:chiseled_stone_bricks" },
+    "l": { "typeId": "minecraft:sea_lantern" }
+  },
+  "blockLayersBottomToTop": [
+    [
+      "cbbbbbbbc",
+      "bpppppppb",
+      "bpbbbbbpb",
+      "bpbpppbpb",
+      "bpbpcpbpb",
+      "bpbpppbpb",
+      "bpbbbbbpb",
+      "bpppppppb",
+      "cbbbbbbbc"
+    ],
+    [
+      "_________",
+      "_c.....c_",
+      "_......._",
+      "bb.....bb",
+      "bp.....pb",
+      "bb.....bb",
+      "_......._",
+      "_c.....c_",
+      "_________"
+    ],
+    [
+      "_________",
+      "_p.....p_",
+      "_......._",
+      "__.....__",
+      "_......._",
+      "__.....__",
+      "_......._",
+      "_p.....p_",
+      "_________"
+    ],
+    [
+      "_________",
+      "_cbbbbbc_",
+      "_b.....b_",
+      "_b.....b_",
+      "_b..l..b_",
+      "_b.....b_",
+      "_b.....b_",
+      "_cbbbbbc_",
+      "_________"
+    ],
+    [
+      "ttttttttt",
+      "tpppppppt",
+      "tpbbbbbpt",
+      "tpbbbbbpt",
+      "tpbbbbbpt",
+      "tpbbbbbpt",
+      "tpbbbbbpt",
+      "tpppppppt",
+      "ttttttttt"
+    ],
+    [
+      "_________",
+      "_ttttttt_",
+      "_tpppppt_",
+      "_tpbbbpt_",
+      "_tpbbbpt_",
+      "_tpbbbpt_",
+      "_tpppppt_",
+      "_ttttttt_",
+      "_________"
+    ],
+    [
+      "_________",
+      "_________",
+      "__ttttt__",
+      "__tpppt__",
+      "__tpcpt__",
+      "__tpppt__",
+      "__ttttt__",
+      "_________",
+      "_________"
+    ]
+  ]
+}
