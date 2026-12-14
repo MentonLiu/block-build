@@ -25,6 +25,7 @@
       <span id="sync" role="status" title="网页与 Block Build MCP 共用当前建筑">正在同步</span>
       <a id="mapLink" href="/#city" hidden>城市全景 ↗</a>
       <div class="spacer"></div>
+      <button id="agentSettings">智能体与 API</button>
       <span id="status" title="通过本机 Codex CLI 使用 ChatGPT 订阅"><i></i><span>检查 Codex</span></span>
       <button id="open" class="outline"><i data-lucide="folder-open"></i><span>导入蓝图</span></button>
       <input type="file" id="json" hidden accept=".json,.blockbuild" />
@@ -82,7 +83,7 @@
             <img alt="参考图" id="ref" /><span></span
             ><button id="remove" aria-label="移除参考图"><i data-lucide="x"></i></button>
           </div>
-          <button id="generate" title="向 Codex 提交描述及所选参考图 · Ctrl + Enter">
+          <button id="generate" title="向所选模型提交描述及所选参考图 · Ctrl + Enter">
             <i data-lucide="wand-sparkles"></i><span>生成结构</span>
           </button>
           <p id="progress" hidden role="status"></p>

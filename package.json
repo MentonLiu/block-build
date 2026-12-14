@@ -1,6 +1,6 @@
 {
   "name": "block-build",
-  "version": "0.1.0-dev2",
+  "version": "0.1.0-dev3",
   "private": true,
   "type": "module",
   "engines": {
@@ -19,6 +19,7 @@
     "lucide": "^1.91.0",
     "pngjs": "7.0.0",
     "prismarine-nbt": "2.8.0",
+    "smol-toml": "1.9.1",
     "three": "^0.187.0",
     "zod": "^4.6.7"
   },

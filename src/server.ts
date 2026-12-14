@@ -3,6 +3,7 @@ import { Conflict, Project } from "./project.js";
 import { readFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { z } from "zod";
+import { Agents } from "./agents.js";
 import { Downloads } from "./downloads.js";
 import { bounds, type Bounds, inside, validateBounds, compile, InputError } from "./blueprint.js";
 import { generate, loggedIn, requestSchema } from "./codex.js";
@@ -34,7 +35,7 @@ async function body(req: IncomingMessage) {
   }
 }
 
-export function studio(planner = generate, status = loggedIn, project = new Project()) {
+export function studio(planner = generate, status = loggedIn, project = new Project(), agentHome?: string) {
   const downloads = new Downloads();
   let selection: Bounds | null = null;
   const pending = new Set<string>();
@@ -48,6 +49,7 @@ export function studio(planner = generate, status = loggedIn, project = new Proj
   }
   return createServer(async (req, res) => {
     const host = "127.0.0.1:" + req.socket.localPort;
+    const agents = new Agents(req.socket.localPort!, agentHome);
     const url = req.url ?? "";
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
@@ -68,11 +70,13 @@ export function studio(planner = generate, status = loggedIn, project = new Proj
         for (const client of subscribers) client.write(event());
       }
       if (req.method === "GET") {
-        if (url === "/api/workspace") return json({ buildmc: 1, maps: 1, blockBuild:1, projectId: project.id });
+        if (url === "/api/agents") return json(agents.status());
+        if (url === "/api/workspace")
+          return json({ buildmc: 1, maps: 1, blockBuild: 1, projectId: project.id });
         const job = /^\/api\/world\/([a-f0-9-]+)(\/file)?$/.exec(url);
         if (job) return await downloads.serve(job[1], !!job[2], res);
         if (url === "/api/selection") return json({ revision: project.current.revision, selection });
-        if(url==="/api/files")return json(project.files());
+        if (url === "/api/files") return json(project.files());
         if (url === "/api/current") return json(project.current);
         if (url === "/api/history") return json(project.recent());
         const revision = /^\/api\/revisions\/(\d+)$/.exec(url);
@@ -113,8 +117,10 @@ export function studio(planner = generate, status = loggedIn, project = new Proj
         req.method !== "POST" ||
         ![
           "/api/generate",
+          "/api/agents",
           "/api/export",
-          "/api/current","/api/open",
+          "/api/current",
+          "/api/open",
           "/api/world",
           "/api/cancel",
           "/api/selection",
@@ -123,10 +129,11 @@ export function studio(planner = generate, status = loggedIn, project = new Proj
         req.headers["x-buildmc"] !== "1"
       )
         return json({ error: "请求无效" }, 400);
-      if(url==="/api/open"){
-        const updated=project.open(await body(req));
-        selection=null;
-        for(const client of subscribers)client.write(event());
+      if (url === "/api/agents") return json(agents.install(await body(req)));
+      if (url === "/api/open") {
+        const updated = project.open(await body(req));
+        selection = null;
+        for (const client of subscribers) client.write(event());
         return json(updated);
       }
       if (url === "/api/current") {
