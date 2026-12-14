@@ -40,6 +40,7 @@ const server = studio(
   },
   async () => true,
   new Project(home),
+  home,
 ).listen(0, "127.0.0.1");
 await once(server, "listening");
 const client = new Client({ name: "buildmc-ui-test", version: "1" });
@@ -76,7 +77,24 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("http://127.0.0.1:" + (server.address() as AddressInfo).port);
     await page.waitForSelector("#newFile");
+    await page.click("#settings");
+    for (const id of ["claude", "codex", "zcode"]) {
+      const row = page.locator('[data-agent="' + id + '"]');
+      await row.click();
+      await page.waitForFunction(
+        (id) => document.querySelector('[data-agent="' + id + '"]')?.textContent === "已配置",
+        id,
+      );
+    }
+    await page.selectOption("#provider select", "openai");
+    await page.fill("#provider input[name=model]", "test-model");
+    await page.fill("#provider input[name=key]", "test-session-key");
+    await page.click("#provider .apply");
     await page.click("#continue");
+    await page.waitForFunction(() => document.querySelector("#status span")?.textContent === "OpenAI 兼容");
+    await page.click("#agentSettings");
+    await page.selectOption("#provider select", "codex");
+    await page.click("#provider .apply");
     await page.waitForSelector(".example img[src]");
     await page.waitForSelector("#sync.live");
     assert.equal(await page.inputValue("#prompt"), examples[0].prompt);
@@ -293,17 +311,17 @@ try {
       );
       console.log("Tidebay city preview and download verified");
     }
-    await page.goto("http://127.0.0.1:"+port+"/");
+    await page.goto("http://127.0.0.1:" + port + "/");
     await page.click("#newFile");
-    await page.fill("#fileName","离线新项目");
+    await page.fill("#fileName", "离线新项目");
     await page.click("#newForm .primary");
-    await page.waitForFunction(()=>document.querySelector("#name")?.textContent==="离线新项目");
+    await page.waitForFunction(() => document.querySelector("#name")?.textContent === "离线新项目");
     await page.click("a.brand");
-    await page.fill("#find","离线新项目");
+    await page.fill("#find", "离线新项目");
     await page.waitForSelector("#recent button");
-    assert.equal(await page.locator("#recent button").count(),1);
+    assert.equal(await page.locator("#recent button").count(), 1);
     await page.click("#recent button");
-    await page.waitForFunction(()=>document.querySelector("#name")?.textContent==="离线新项目");
+    await page.waitForFunction(() => document.querySelector("#name")?.textContent === "离线新项目");
     assert.deepEqual(errors, []);
     console.log("Edge UI verified · local planner · full structure", report.summary.counts);
   } finally {

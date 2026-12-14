@@ -1,3 +1,4 @@
+import { connection, settings } from "./settings.js";
 import {
   createIcons,
   FolderOpen,
@@ -81,7 +82,7 @@ button("close").onclick = () => dialog.close();
 button("help").onclick = () =>
   modal(
     "使用说明",
-    `输入描述，按需选择一张 PNG、JPEG 或 WebP 图片（最大 5 MB），点击「生成结构」。提交时会使用本机 Codex 订阅，并发送描述和所选图片。继续修改时会附带地图上下文和最近 8 轮请求。
+    `输入描述，按需选择一张 PNG、JPEG 或 WebP 图片（最大 5 MB），点击「生成结构」。提交时会使用所选 API 或本机 Codex 订阅，并发送描述和所选图片。继续修改时会附带地图上下文和最近 8 轮请求。
 
 在 Codex 对话中要求使用 Block Build 创建或修改建筑，网页会自动同步。选择示例、导入蓝图或恢复历史也会更新对话中的当前建筑。工作台在本机保存版本，不保存参考图。点击尺寸旁的「调整」可扩展地图。新建会创建独立地图。继续修改会在当前版本上追加操作。框选时拖动俯视地图，可调整起止坐标和高度。选区会同步给本机 MCP，移除选区可恢复全图修改。
 
@@ -358,7 +359,7 @@ function display(item: Snapshot) {
 
   render(data, item.source, undefined, keepView);
   if (initial) {
-    if(item.revision>0)mode(true);
+    if (item.revision > 0) mode(true);
     fetch("/api/selection")
       .then((r) => r.json())
       .then((active) => {
@@ -568,7 +569,11 @@ function menu(open: boolean) {
   button("more").setAttribute("aria-expanded", String(open));
 }
 document.onclick = (e) => menu(button("more").contains(e.target as Node) && el("menu").hidden);
-button("projectSave").onclick=()=>download(new Blob([JSON.stringify(current.plan)],{type:"application/json"}),current.plan.name+".blockbuild");
+button("projectSave").onclick = () =>
+  download(
+    new Blob([JSON.stringify(current.plan)], { type: "application/json" }),
+    current.plan.name + ".blockbuild",
+  );
 button("save").onclick = () =>
   download(
     new Blob([JSON.stringify(current.plan, null, 2)], { type: "application/json" }),
@@ -637,7 +642,16 @@ button("export").onclick = async () => {
     button("export").disabled = false;
   }
 };
+button("agentSettings").onclick = () => settings(status);
 function status() {
+  const api = connection();
+  if (api) {
+    el("status").classList.add("on");
+    el("status").title = api.model;
+    el("status").querySelector("span")!.textContent = api.protocol === "openai" ? "OpenAI 兼容" : "Anthropic";
+    return;
+  }
+  el("status").title = "通过本机 Codex CLI 使用 ChatGPT 订阅";
   fetch("/api/status")
     .then((r) => r.json())
     .then(({ ready }) => {
@@ -650,6 +664,7 @@ status();
 function busy(on: boolean) {
   prompt.disabled = on;
   for (const id of [
+    "agentSettings",
     "clear",
     "open",
     "history",
@@ -684,20 +699,21 @@ button("generate").onclick = async () => {
   request = new AbortController();
   busy(true);
   const start = Date.now();
-  el("progress").textContent = "正在连接 Codex…";
+  const api = connection();
+  el("progress").textContent = "正在连接模型…";
   const ticker = setInterval(
-    () =>
-      (el("progress").textContent =
-        "Codex 正在设计蓝图 · " + Math.floor((Date.now() - start) / 1000) + " 秒"),
+    () => (el("progress").textContent = "正在设计蓝图 · " + Math.floor((Date.now() - start) / 1000) + " 秒"),
     1000,
   );
   try {
     const edit = editing;
     const selection = region ? readRegion() : undefined;
     const payload = edit ? { baseRevision: base, selection, turns: turns.slice(-8).map((t) => t.text) } : {};
-    const response = await post("generate", { prompt: text, image, ...payload }, request.signal);
+    const response = await post("generate", { prompt: text, image, api, ...payload }, request.signal);
     const result = await response.json();
-    const item: Snapshot = edit ? result : await publish(compile(result).plan, "Codex", undefined, base);
+    const item: Snapshot = edit
+      ? result
+      : await publish(compile(result).plan, api ? "API" : "Codex", undefined, base);
     display(item);
     if (revision !== item.revision) return toast("已提交，但其他客户端更新了版本");
     const data = current;
@@ -740,5 +756,6 @@ document.onkeydown = (e) => {
     if (button("fly").classList.contains("active")) return viewer?.fly(false);
     if (!dialog.open) document.body.classList.remove("focus");
   }
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !request && !dialog.open) button("generate").click();
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !request && !document.querySelector("dialog[open]"))
+    button("generate").click();
 };

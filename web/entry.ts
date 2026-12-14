@@ -6,7 +6,7 @@ if (location.hash === "#city") {
       const target = document.getElementById("loading") ?? document.body;
       target.textContent = "无法启动城市预览 · " + error.message;
     });
-} else if(location.hash!=="#editor"){
+} else if (location.hash !== "#editor") {
   import("./home.js");
 } else {
   import("./main.js");

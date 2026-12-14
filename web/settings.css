@@ -1,0 +1,110 @@
+.connections {
+  width: min(94vw, 510px);
+  max-height: 90vh;
+  padding: 24px;
+  scrollbar-width: thin;
+}
+.connections h3 {
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+.connections p,
+.connections small {
+  display: block;
+  color: #718098;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#agents {
+  margin-top: 10px;
+  background: #f6f9fe;
+  border-radius: 12px;
+  padding: 0 14px;
+}
+#agents > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  justify-content: space-between;
+}
+#agents > div + div {
+  border-top: 1px solid #e5edf9;
+}
+#agents span {
+  min-width: 0;
+}
+#agents button {
+  background: white;
+  color: #2360cd;
+  border: 1px solid #d4e0f6;
+  border-radius: 7px;
+  flex: none;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+#agents button:disabled {
+  cursor: default;
+  color: #42638e;
+  opacity: 0.8;
+}
+#agentNote {
+  color: #285aac;
+  margin: 8px 0;
+}
+#provider {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#provider label {
+  display: block;
+  font-size: 13px;
+  color: #52617a;
+  margin: 10px 0;
+}
+#provider fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+#provider select,
+#provider input {
+  width: 100%;
+  padding: 9px 11px;
+  display: block;
+  border: 1px solid #d6dfed;
+  color: #1b3051;
+  background: #fbfcff;
+  font: inherit;
+  border-radius: 7px;
+  margin-top: 5px;
+}
+#provider .apply {
+  width: 100%;
+  background: var(--blue);
+  color: white;
+  border-radius: 8px;
+  margin-top: 15px;
+  padding: 10px;
+}
+#agentSettings {
+  font-size: 13px;
+  color: #2759b9;
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  body:not(.home) #status {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #agentSettings {
+    font-size: 0;
+  }
+  #agentSettings::after {
+    content: "设置";
+    font-size: 12px;
+  }
+}
