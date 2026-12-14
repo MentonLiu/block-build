@@ -1,88 +1,74 @@
-# BuildMC · Java 与基岩版地图工作台
+# Block Build
 
-输入描述，可附一张参考图。工作台通过本机 Codex CLI 生成 JSON 蓝图，用 Three.js 预览。地图最大 **9102 × 256 × 9102**（X、Y、Z），支持多轮修改、框选和自由浏览。右上角下拉菜单可以直接下载以下三种世界存档。
+在浏览器或 Windows 桌面搭建 Minecraft 地图。可以从模板、参考图或描述开始，也可以打开已有蓝图，圈出一片区域继续修改。
 
-| 选项 | MCP `format` | 打包方式 |
-| --- | --- | --- |
-| Java 存档 ZIP | `java` | Java 1.20.4，解压后将包含 `level.dat` 和 `region/` 的 BuildMC 文件夹放入 saves。已有同名世界时先改文件夹名 |
-| 基岩版 .mcworld | `mcworld` | Bedrock 1.21.80，压缩包根目录包含 `level.dat`、`levelname.txt`、`db/`，双击导入 |
-| 基岩版 ZIP | `bedrock` | 与 .mcworld 相同的目录布局，可解压到独立世界文件夹 |
+**[当前开发版代码](https://github.com/MentonLiu/block-build/tree/dev) · [Windows 桌面构建](https://github.com/MentonLiu/block-build/actions/workflows/desktop.yml) · [提交记录](https://github.com/MentonLiu/block-build/commits/dev/)**
 
-小建筑仍可通过 Mojang Creator Tools 0.23.0 导出 `.mcstructure`（`structure`，最大 48 × 32 × 48）。未指定格式时，小建筑默认导出结构，大地图默认导出 .mcworld。网页导出固定使用点击时的版本，生成过程中显示区块进度并可取消。完成后本机下载链接保留 30 分钟。
+![Block Build 开始页](docs/home.png)
 
-**首次配置世界导出**需要 Python 3.11 和 [存档依赖](city/requirements.txt)。已配置城市样例的电脑可直接复用原环境。也可以将 `BUILDMC_PYTHON` 设为已安装这些包的 Python 可执行文件绝对路径。单体结构导出无需 Python。
+## 开始使用
 
-```powershell
-py -3.11 -m venv out/city-env
-out/city-env/Scripts/python.exe -m pip install --only-binary=:all: -r city/requirements.txt
-```
+### Windows x64
 
-## 地图浏览与局部修改
+在 [Windows desktop](https://github.com/MentonLiu/block-build/actions/workflows/desktop.yml) 中打开成功的运行记录，登录 GitHub 后可在 Artifacts 下载 `Block-Build-Setup-x64`。解压后运行安装程序。测试构建未签名，安装包旁的 SHA-256 文件可用于核对下载结果。桌面版内置 Electron、Node.js、预览材质、结构及世界导出器。
 
-1. 在[工作台](http://127.0.0.1:4317/)新建或导入蓝图。点击尺寸旁的「调整」可向正方向扩展地图，保持原点和建筑坐标。缩小时会检查全部操作的边界。
-2. 在「浏览」中按住鼠标拖动转向，WASD 飞行，Q 下降，E 或空格上升，Shift 加速，滚轮调速。Esc 返回之前的观察视角。浏览相机可直接穿过方块。
-3. 点击「框选」，在俯视图拖出矩形。左侧的起点、终点均包含在范围内，可直接调整 X、Y、Z。默认选中全部高度，显示层高只控制预览。用「定位选区」放大细节。Esc 可取消正在进行的拖框。
-4. 在对话框输入修改要求，按 Ctrl+Enter 提交。每轮只追加修改，版本冲突或操作越界时整轮拒绝。选区默认保留，可继续追问。移除选区后「继续修改」作用于全图。「新建」会独立生成。当前页面保留最近 8 轮请求，上下文包含当前版本的相交操作，超出 800 项时保留前 100 和后 700 项。
-5. 也可框选后直接在 Codex 对话中要求修改。当前选区在本机服务内共享，`buildmc_get` 返回 `selection` 和分页的 `selectedOps`。调用 `buildmc_edit` 时传回 `baseRevision`、`selection` 与 `append`，使用地图绝对坐标。蓝图和 MCP 的 `to` **不含终点**。全图换材、删除或替换原操作前请先清除选区。
+使用「文件 → 在浏览器打开」可以在电脑上的浏览器使用桌面工作台，地址为 [127.0.0.1:4387](http://127.0.0.1:4387/)。桌面程序启动的服务在退出时一并关闭。通过「文件 → 打开项目目录」访问自动保存的工程数据。卸载前请单独备份项目文件。
 
-世界原点为游戏坐标 (0, 48, 0)，出生点取靠近中心的非空列顶部。未建造部分为空气。最大水平范围按 569 × 569 个区块写入，边缘补空气。此范围只表示预生成部分，基岩版范围外可能生成自然地形。Java 版范围外采用空白超平坦生成器。工作台按互不重叠的长方体计算用量和覆盖，导出按区块编码。生成的地图不包含实体、玩家数据或自定义资源包。
+### 从源码启动浏览器版
 
-[潮汐湾城市全景](http://127.0.0.1:4317/#city) 是独立的 2048 × 2048 基岩版城市样例，提供自由浏览、`.mcworld` 下载和九个观察点，框选编辑在工作台蓝图中使用。城市生成器读取 [市政厅蓝图](city/civic.json) 快照。单体 MCP 编辑后需要更新快照并重新生成城市才能反映到存档。详见 [城市构建说明](city/README.md)。
+使用 Node.js 24 或 22.12+，在项目目录运行下列命令。Windows 也可双击「启动工作台.cmd」。
 
-如果旧版服务仍占用 4317，新版启动器和 MCP 会自动改用 [4318](http://127.0.0.1:4318/)，继续读取同一个项目版本目录。请在新版页面编辑。显式端口配置优先。
-
-## 直接在 Codex 对话中使用
-
-可以直接说“用 BuildMC 根据这张图片建一座双坡顶小屋”，再说“只把屋顶换成深板岩瓦”或“恢复上一个版本并导出”。Codex 根据当前对话设计蓝图，MCP 工具在本机操作结构，不再发起额外模型请求。
-
-[打开预览](http://127.0.0.1:4317/)。首次读取或提交建筑时，MCP 会按需启动本地服务。所有使用该工作区的对话和网页共用当前建筑。网页顶部的版本号会随提交更新。同尺寸的局部修改保留视角和切层。切换示例、导入蓝图和选择历史记录也会发布为新版本。若同时提交发生冲突，先重新读取当前版本。
-
-| 工具 | 用途 |
-| --- | --- |
-| `buildmc_catalog` | 查看材料、尺寸与坐标规则 |
-| `buildmc_get` | 获取蓝图、版本、材料统计和最近 24 条历史。操作可用 `offset`、`limit` 分页 |
-| `buildmc_create` | 提交新蓝图，保留之前的版本 |
-| `buildmc_edit` | 基于 `baseRevision` 修改名称、尺寸，按原始下标替换或移除操作，批量换材或追加操作 |
-| `buildmc_restore` | 将指定历史版本复制为最新版本 |
-| `buildmc_export` | 导出当前或指定版本，返回 `file`、可编辑蓝图路径和存档 SHA-256 |
-
-版本保存在 `out/buildmc/revisions`，对话导出物保存在 `out/buildmc/exports` 下的独立目录。两者都不随 Git 提交，清理 out 前请备份。网页导出仍使用浏览器下载。
-
-当前电脑已配置名为 `buildmc` 的 stdio 服务。迁移项目时，在新目录运行以下 PowerShell 命令重新注册。
-
-```powershell
-npm ci
-npm run build
-codex mcp add buildmc -- (Get-Command node.exe).Source (Resolve-Path dist/src/mcp.js).Path
-codex mcp get buildmc
-node dist/src/call.js buildmc_get '{"limit":0}'
-```
-
-最后一行通过本地 MCP 客户端读取摘要。可用 `node dist/src/call.js buildmc_export '{"format":"java"}'` 导出 Java 存档。未加载新工具的旧会话也可以通过该客户端操作。手动更改端口时，工作台的 `PORT` 和 MCP 进程的 `BUILDMC_PORT` 应相同。
-
-## 单独启动网页
-
-Windows 上双击 [启动工作台.cmd](启动工作台.cmd)，或在项目目录使用 Node.js 22.12+ 或 24 运行以下命令。
-
-```powershell
+```sh
+git clone -b dev https://github.com/MentonLiu/block-build.git
+cd block-build
 npm ci
 npm start
 ```
 
-在浏览器打开 [本地工作台](http://127.0.0.1:4317/)，保持终端运行。按 Ctrl+C 停止。服务只监听 127.0.0.1，可以通过环境变量 `PORT` 改端口。预览需要 WebGL 2。原版 PNG 从 `resource_packs/vanilla/textures/blocks` 读取，资源不打包。找不到的材质会标紫并提示。
+打开 [开始页](http://127.0.0.1:4386/) 或 [工作台](http://127.0.0.1:4386/#editor)。需要支持 WebGL 2 的浏览器。源码版项目保存在 `out/buildmc`，与安装版各自独立。应用由本地服务提供预览、文件管理和导出功能。使用 `PORT` 自定义端口时，同步设置 MCP 的 `BUILDMC_PORT`。可通过 `BUILDMC_HOME` 指定项目目录。
 
-- 选择林间木屋、海岸灯塔或朱红重檐亭，立即预览和导出。示例为内置蓝图。
-- 修改描述，按需选择、粘贴或拖入 PNG、JPEG、WebP 参考图，最大 5 MB。点击“生成结构”或按 Ctrl+Enter 会将本次描述和所选图片交给 Codex，修改时附带上述地图和对话上下文，使用订阅额度。最近 12 次成功生成的蓝图和描述保存在当前浏览器的本地存储中，历史不保存图片。
-- 左键旋转，右键平移，滚轮缩放。可切换俯视、正视，降低显示层高查看内部，打开材料清单查看总用量。导出始终包含所有层。
-- 点击“导出结构”下载经独立 NBT 逐格校验的 `.mcstructure`。右侧下拉菜单可保存蓝图 JSON，后续用“导入蓝图”重新打开。[Windows 导入检查表](docs/windows-import.md) 记录了游戏端的验证步骤。游戏实际加载及网易版兼容性尚未验证。
+## 项目与编辑
 
-## 网页生成按钮与蓝图
+- **新建项目**　设置名称、X/Y/Z 尺寸和一层初始地面，也可从木屋、灯塔、重檐亭模板开始。地图最大 9102 × 256 × 9102 格。点击尺寸旁的「调整」可以扩展地图。
+- **打开文件**　支持 `.blockbuild` 和蓝图 JSON。最近项目显示各文件最近一次保存的版本。项目以独立编号区分，同名文件可以并存。顶部下拉菜单可导出可移植的项目文件，历史版本保留在本机。
+- **浏览**　按住鼠标拖动转向，WASD 移动，Q 下降，E 或空格上升，Shift 加速，滚轮调速，Esc 返回观察视角。普通视图支持旋转、平移、切层与材料清单。
+- **多轮修改**　在「框选」中俯视拖动，按需微调起点、终点和高度，再提交修改要求。界面坐标包含两端。修改只追加选区内操作，选区默认保留。越界操作和过期版本会被拒绝。移除选区后可继续修改全图。
+- **多人或多窗口**　同一服务的网页和 MCP 共享当前项目、版本和最近设置的选区。切换项目会同步到其他页面。不要将服务暴露给公网。
 
-需要支持 `exec --output-schema --image --ignore-user-config` 的 Codex CLI。用 `codex login status` 检查 ChatGPT 登录状态。本机 CLI 版本为 0.177.4。Windows 启动时可自动查找桌面版，也可以设置 `BUILDMC_CODEX` 指向可执行文件。工作台不配置其他模型服务。查看示例、导入、预览与导出均可离线完成。
+![使用内置材质的 Windows 工作台](docs/editor.png)
 
-生成时使用独立临时目录、只读沙盒、临时会话，关闭 shell 工具、应用和搜索。描述从标准输入传入，图片作为本次附件。使用本地输出约束和二次校验，模型输出只按数据解析。单次生成超时为 5 分钟。取消会终止本地 CLI 进程，已提交的请求可能仍会消耗额度。
+## 智能体与 API
 
-[蓝图编译器](src/blueprint.ts) 接受 `name`、`size`、`ops`。坐标顺序为 X、Y、Z，Y 向上，+Z 为正面。起点包含、终点不包含。后写覆盖前写，单体结构的未写区域保留原地形，`carve` 显式清空。示例如下。
+开始页和工作台右上角均可打开「智能体与 API」。
+
+| 客户端 | 一键配置写入位置 |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/mcp/) | `~/.codex/config.toml` 的 `mcp_servers.block-build` |
+| [Claude Code](https://code.claude.com/docs/en/mcp) | `~/.claude.json` 的 `mcpServers` |
+| [ZCode](https://zcode.z.ai/cn/docs/mcp-services) | `~/.zcode/cli/config.json` 的 `mcp.servers` |
+
+只在点击对应客户端的按钮后写入配置。已有配置会在原目录备份，同名冲突会停止写入。配置指向当前安装路径，移动或卸载应用前可从客户端移除相应条目。重启客户端后，在智能体对话里要求调用 Block Build。原有工具名 `buildmc_*` 保留兼容。
+
+1. 用 `buildmc_catalog` 获取材料和坐标规则，用 `buildmc_get` 获取蓝图、版本、当前选区和相交操作。操作可分页，`limit: 0` 获取摘要。
+2. 通过 `buildmc_create` 新建项目，或用 `buildmc_edit` 传回 `baseRevision`。选区生效时使用 `selection` 和 `append`，坐标使用地图绝对值。历史可通过 `buildmc_restore` 恢复。
+3. 用 `buildmc_export` 导出当前或指定历史版本。返回本地路径、可编辑蓝图和 SHA-256。MCP 直接接受智能体设计的蓝图，不代为调用其他模型。
+
+应用内生成可选已登录的 Codex CLI、OpenAI 兼容 Chat Completions 或 Anthropic Messages。API 基础地址应包含版本路径，例如 `https://api.openai.com/v1`，应用会追加接口路径。远程服务要求 HTTPS，回环地址可使用 HTTP。模型名称按服务商填写。密钥仅保存在当前窗口会话中，切回 Codex 并保存即可清除。
+
+提交生成或修改时，会将描述、可选参考图（PNG/JPEG/WebP，最大 5 MB）发送到选定服务。修改时还会附带最近 8 轮请求、选区及相关操作。相交操作超过 800 条时保留前 100 和后 700 条。生成可能消耗订阅或 API 额度。查看模板、打开文件和导出可以离线完成。
+
+## 存档格式
+
+| 菜单 | MCP format | 结果 |
+| --- | --- | --- |
+| Java 存档 ZIP | `java` | Java 1.20.4。解压后将含 level.dat 和 region 的 Block Build 目录放入 saves，已有同名目录请先改名 |
+| 基岩版 .mcworld | `mcworld` | Bedrock 1.21.80，双击导入 |
+| 基岩版 ZIP | `bedrock` | 根目录含 level.dat、levelname.txt 和 db，解压至独立世界文件夹 |
+| 单体结构 | `structure` | 最大 48 × 32 × 48，使用 Creator Tools 0.23.0 导出并逐格校验 NBT |
+
+默认小建筑导出结构，大地图导出 .mcworld。世界采用创造模式，蓝图原点为游戏坐标 (0, 48, 0)，出生点选在靠近中心的非空列上方。地图外部可能生成自然地形，Java 外部使用空白超平坦。预生成的区块范围与世界边界不同。最大尺寸覆盖 569 × 569 个区块。切层不影响导出范围。
+
+## 蓝图示例
 
 ```json
 {
@@ -97,36 +83,20 @@ npm start
 }
 ```
 
-另支持 `shell` 六面外壳、`gableX` 和 `gableZ` 双坡顶、`cylinder` 实心椭圆柱和 `ring` 环墙。地图蓝图最多 12000 项操作，网页每次生成最多 800 项。编译时限制过度碎片化与重叠，最多保留 25 万个区域，空间索引最多 200 万个引用。[材料目录](src/catalog.ts) 限定 58 种方块，原木竖直。预览近似显示玻璃、树叶、光照与阴影，动画纹理取首帧。尚未实现门、楼梯、实体、容器或自动通行检查。
+坐标顺序 X、Y、Z，Y 向上，+Z 为正面。蓝图中 from 包含起点，to 不含终点。后写覆盖前写，`carve` 显式清空。另支持 shell、gableX、gableZ、cylinder、ring。每张蓝图最多 12000 项操作，单轮生成最多 800 项。过多的碎片与重叠会被拒绝。现有 58 种材料，以完整方块为主，不含实体、容器或红石逻辑。预览的光照、材质与游戏内可能不同。
 
-## 验证
+## 构建与验证
 
-`npm test` 运行编译器、版本存储、模拟 Codex、HTTP、MCT 和 NBT 回归测试。配置 Python 后还会用 Amulet 独立打开三种存档，检查跨区域、跨高度和不满整区块的边界。`npm run test:ui` 使用本机 Edge 和原版资源包，启动独立临时服务，模拟网页模型返回，通过真实 stdio MCP 客户端检查创建、编辑、版本冲突、网页自动更新、恢复、地图扩展、飞行、框选多轮修改和导出。两组测试均不提交真实生成请求。
-
-## M0 导出回归
-
-保留原有的 [M0 计划](plan.md)、夹具与独立读回流程。
-
-```powershell
-npm run m0
+```sh
+npm run build
+npm test
+npm run test:ui
+npm run desktop:build
+npm run desktop:test
 ```
 
-`npm run m0` 会编译 TypeScript，调用项目内锁定的 `@minecraft/creator-tools@0.23.0`，依次生成三组文件。任一校验失败时命令以非零状态退出。测试在独立临时目录中执行，不会覆盖 `out`。
+Windows x64 打包使用 Electron、NSIS、生产依赖和当前 Node.js 运行时。安装包、校验和与解压版在 `release/` 下。单元测试检查存档读回、选区和版本保护。UI 测试使用 Edge 及模拟模型，桌面测试在独立用户目录启动打包后的程序。未用真实付费 API 做自动化测试。游戏内加载及网易版兼容性仍需独立验证。
 
-| 目录 | X × Y × Z | 实心 | 显式空气 | 留空 |
-| --- | --- | ---: | ---: | ---: |
-| `out/pavilion` | 9 × 7 × 9 | 281 | 104 | 182 |
-| `out/direction` | 5 × 3 × 4 | 12 | 1 | 47 |
-| `out/direction-90` | 4 × 3 × 5 | 12 | 1 | 47 |
+[潮汐湾](city/README.md) 是独立的历史城市样例，需要额外生成数据，未随安装包分发。主工作台的世界导出仅依赖 Node.js。自有资源包可放入 `resource_packs/vanilla/textures/blocks`，缺少材质时使用内置绘制的预览纹理。
 
-每组均保留 `volume.json`、`fixed.js`、JSON 路径的 `output.mcstructure`、JS 路径的 `fixed.mcstructure` 和含 SHA-256、调色板及计数的 `report.json`。导入时首选 `output.mcstructure`。生成目录、原版资源包和本地 MCT 压缩包均不进入 Git。
-
-## 夹具与核验
-
-- [石亭](fixtures/pavilion.json) 为本地新设计，沿用计划的尺寸与三项计数。三层石瓦顶下悬挂海晶灯，南北两侧开口。
-- [方向件](fixtures/direction.json) 用金块标原点，红、黄绿、蓝标记 +X、+Y、+Z。俯视顺时针 90° 对照件使用 `(x,y,z) → (深度-1-z,y,x)`，同步旋转原木、南瓜和带釉陶瓦的状态。旋转逻辑只适配本夹具。
-- 夹具直接采用 MCT 的 IBlockVolume。数组依次为 Y 层、Z 行，行内字符沿 X 增长。`.` 映射为 `minecraft:air`，`_` 不注册到调色板，固定 JS 遇到它会跳过写入。其他未声明字符触发错误。
-- [读回器](src/export-mct/readback.ts) 用独立的 prismarine-nbt 解析小端 NBT。按 `(x × 高度 + y) × 深度 + z` 找到原生索引，逐格核对方块、状态值及类型、空气和 -1 留空，同时检查第二层、实体、方块数据和文件长度。
-- MCT 0.23.0 的 JSON 路径保留夹具指定的世界原点 `[0,0,0]`，JS 路径默认写入 `[10,10,10]`。回归测试分别断言这两个值，并比较其余 NBT 字段。原始文件哈希不同是预期结果。
-
-M0 夹具验证无需预览、原版资源包或网络服务。
+开发默认分支为 `dev`，测试里程碑使用 `0.1.0-devN`。详见 [Git 工作流](AGENTS.md)、[历史计划](plan.md) 和 [Windows 结构验收](docs/windows-import.md)。
