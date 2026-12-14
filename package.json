@@ -1,6 +1,6 @@
 {
   "name": "block-build",
-  "version": "0.1.0-dev3",
+  "version": "0.1.0-dev4",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,22 +11,30 @@
     "start": "npm run build && node dist/src/start.js",
     "test:ui": "npm run build && node dist/tests/ui.js",
     "m0": "npm run build && node dist/src/cli/m0.js",
-    "test": "vitest run --dir tests"
+    "test": "vitest run --dir tests",
+    "desktop:build": "npm run build && node desktop/pack.mjs",
+    "desktop:test": "node desktop/verify.mjs"
   },
   "dependencies": {
     "@minecraft/creator-tools": "0.23.0",
     "@modelcontextprotocol/sdk": "1.28.0",
+    "classic-level": "3.0.0",
     "lucide": "^1.91.0",
     "pngjs": "7.0.0",
     "prismarine-nbt": "2.8.0",
     "smol-toml": "1.9.1",
     "three": "^0.187.0",
+    "yazl": "3.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@nsis-u/makensis": "3.3.0",
     "@types/node": "22",
     "@types/three": "^0.187.0",
+    "electron": "40.10.6",
+    "jszip": "3.10.1",
     "playwright": "1.58.2",
+    "resedit": "3.1.1",
     "typescript": "5.9.3",
     "vite": "^8.4.2",
     "vitest": "^4.1.0"

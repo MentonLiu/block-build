@@ -276,7 +276,7 @@ try {
     await page.click("#unselect");
     await call("restore", { baseRevision: localized.revision, revision: created.revision });
     await page.waitForFunction(() => document.querySelector("#name")?.textContent !== "边界测试");
-    if (existsSync("out/city-env/Scripts/python.exe") || process.env.BUILDMC_PYTHON) {
+    {
       for (const format of ["java", "mcworld", "bedrock"]) {
         await page.click("#more");
         const waiting = page.waitForEvent("download", { timeout: 30000 });
@@ -285,7 +285,7 @@ try {
         assert.ok(archive.suggestedFilename().endsWith(format === "mcworld" ? ".mcworld" : ".zip"));
         const bytes = await readFile(await archive.path());
         assert.equal(bytes.readUInt32LE(), 0x04034b50);
-        assert.ok(bytes.includes(Buffer.from(format === "java" ? "BuildMC/region/r.0.0.mca" : "db/")));
+        assert.ok(bytes.includes(Buffer.from(format === "java" ? "Block Build/region/r.0.0.mca" : "db/")));
       }
       const java = await call("export", { revision: created.revision, format: "java" });
       assert.ok(java.world.endsWith("-java.zip"));

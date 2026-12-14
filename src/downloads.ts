@@ -37,7 +37,7 @@ export class Downloads {
       scene,
       format,
       directory,
-      "BuildMC-v" + revision,
+      "Block-Build-v" + revision,
       (n) => (job.done = n),
       job.controller.signal,
     )
@@ -48,7 +48,7 @@ export class Downloads {
           ? "已取消导出"
           : error instanceof InputError
             ? error.message
-            : "存档生成失败，请检查 Python 依赖和磁盘空间";
+            : "存档生成失败，请检查 存档组件和磁盘空间";
       })
       .finally(() => {
         setTimeout(() => {

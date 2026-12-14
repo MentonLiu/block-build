@@ -6,7 +6,6 @@ import { parse as toml } from "smol-toml";
 import { z } from "zod";
 import { InputError } from "./blueprint.js";
 import { workspace } from "./project.js";
-import { python } from "./world.js";
 
 export const clients = z.enum(["claude", "codex", "zcode"]);
 type Client = z.infer<typeof clients>;
@@ -30,7 +29,7 @@ export class Agents {
     this.spec = {
       command: process.execPath,
       args: [resolve("dist/src/mcp.js")],
-      env: { BUILDMC_PORT: String(port), BUILDMC_HOME: workspace, BUILDMC_PYTHON: python },
+      env: { BUILDMC_PORT: String(port), BUILDMC_HOME: workspace },
     };
   }
   private read(id: Client) {

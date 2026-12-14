@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { spawn } from "node:child_process";
-import { createReadStream } from "node:fs";
+import { readFileSync, createReadStream } from "node:fs";
 import { exportWorld, worldFormat } from "./world.js";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
@@ -32,7 +32,7 @@ const op = blueprint.shape.ops.element;
 const readOnly = { readOnlyHint: true, openWorldHint: false };
 const writes = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
 export const server = new McpServer(
-  { name: "block-build", version: "0.1.0-dev2" },
+  { name: "block-build", version: JSON.parse(readFileSync("package.json", "utf8")).version },
   {
     instructions:
       "Build and revise Minecraft Java and Bedrock maps directly from the user's text or images. Design the blueprint yourself. Use buildmc_get before editing. Web preview updates automatically. Never invoke a second model.",
@@ -106,7 +106,7 @@ function check(item: Snapshot, base: number) {
 function summary(item: Snapshot) {
   const { plan, solid, counts } = compile(item.plan);
   return {
-    preview:preview+"#editor",
+    preview: preview + "#editor",
     revision: item.revision,
     source: item.source,
     name: plan.name,
@@ -288,7 +288,7 @@ server.registerTool(
     const folder = join(workspace, "exports");
     await mkdir(folder, { recursive: true });
     const dir = await mkdtemp(join(folder, "v" + item.revision + "-"));
-    const name = "BuildMC-" + plan.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
+    const name = "Block-Build-" + plan.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
     const blueprintPath = join(dir, name + ".json");
     await writeFile(blueprintPath, JSON.stringify(plan, null, 2));
     const file =
