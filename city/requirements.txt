@@ -1,0 +1,4 @@
+amulet-core==1.9.54
+amulet-leveldb==1.0.7
+amulet-nbt==2.1.8
+numpy==1.26.4
