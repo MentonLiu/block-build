@@ -1,0 +1,32 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "0.1.0-dev*"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run desktop:build
+      - run: npm run desktop:test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Block-Build-Setup-x64
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            release/*/*-Setup-x64.exe
+            release/*/*-Setup-x64.exe.sha256
