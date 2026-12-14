@@ -1,0 +1,176 @@
+.city {
+  overflow: hidden;
+  height: 100dvh;
+}
+.city header a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 500;
+}
+.saveWorld {
+  background: #2563eb;
+  color: white;
+  border-radius: 8px;
+  height: 37px;
+  padding: 0 16px;
+}
+#scene {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: linear-gradient(#86bde7, #e1eff9 56%, #f5f8ff);
+  overflow: hidden;
+}
+#scene canvas {
+  display: block;
+  cursor: grab;
+}
+#scene canvas:active {
+  cursor: grabbing;
+}
+.cityInfo,
+#locator,
+.cityHint,
+#loading,
+.destinations {
+  position: absolute;
+  z-index: 1;
+}
+.cityInfo {
+  left: 24px;
+  top: 22px;
+  background: #ffffffed;
+  border-radius: 14px;
+  padding: 14px 22px;
+  box-shadow: 0 4px 24px #10244b18;
+  pointer-events: none;
+}
+.cityInfo h1 {
+  font-size: 23px;
+  margin-bottom: 4px;
+}
+.cityInfo span {
+  font-size: 12px;
+  color: #586984;
+}
+#locator {
+  right: 24px;
+  top: 22px;
+  border-radius: 13px;
+  background: #fffffff5;
+  padding: 6px;
+  box-shadow: 0 4px 24px #10244b29;
+}
+#map {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  cursor: crosshair;
+  width: clamp(144px, 14vw, 230px);
+}
+#map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#map span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f29;
+  border: 2px solid white;
+  transform: translate(-50%, -50%);
+  position: absolute;
+  box-shadow: 0 1px 5px #0008;
+}
+#pos {
+  text-align: center;
+  font:
+    12px/24px Consolas,
+    monospace;
+  margin-top: 4px;
+  color: #4c617e;
+}
+#loading,
+.cityHint,
+.destinations {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#loading {
+  top: 44%;
+  font-size: 18px;
+}
+.destinations {
+  bottom: 48px;
+  border-radius: 12px;
+  max-width: 94%;
+  box-shadow: 0 4px 28px #17294535;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#spots {
+  display: flex;
+  width: max-content;
+  background: white;
+  padding: 6px;
+  gap: 3px;
+}
+#spots button {
+  padding: 10px 13px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+#spots button:hover {
+  background: #eef4ff;
+}
+#spots button.chosen {
+  color: white;
+  background: #2563eb;
+}
+.cityHint {
+  bottom: 13px;
+  pointer-events: none;
+  color: white;
+  font-size: 12px;
+  text-shadow:
+    0 1px 4px #102030,
+    0 1px 8px #102030;
+}
+@media (max-width: 760px) {
+  .cityInfo {
+    left: 10px;
+    top: 12px;
+    padding: 10px 13px;
+  }
+  .cityInfo h1 {
+    font-size: 18px;
+  }
+  .cityInfo span {
+    font-size: 10px;
+  }
+  #map {
+    width: 92px;
+  }
+  #locator {
+    right: 10px;
+    top: 12px;
+  }
+  #pos {
+    font-size: 10px;
+    line-height: 16px;
+  }
+  .city header a {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .cityHint {
+    display: none;
+  }
+  .destinations {
+    bottom: 18px;
+  }
+}
