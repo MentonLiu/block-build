@@ -39,6 +39,30 @@ export async function loggedIn() {
 }
 
 export const requestSchema = z.strictObject({
+  api: z
+    .strictObject({
+      protocol: z.enum(["openai", "anthropic"]),
+      endpoint: z
+        .url()
+        .max(2048)
+        .refine((value) => {
+          const url = new URL(value);
+          return (
+            !url.username &&
+            !url.password &&
+            !url.hash &&
+            !url.search &&
+            (url.protocol === "https:" ||
+              (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
+          );
+        }),
+      key: z
+        .string()
+        .max(4096)
+        .regex(/^[^\r\n]*$/),
+      model: z.string().trim().min(1).max(150),
+    })
+    .optional(),
   baseRevision: z.int().nonnegative().optional(),
   selection: bounds.optional(),
   turns: z.array(z.string().max(2000)).max(8).optional(),
@@ -75,6 +99,7 @@ gableX 双坡屋顶沿 X 为脊，gableZ 沿 Z 为脊，hip 四坡顶。这三�
 材料只能用 ${ids.join(",")} 和 air。使用完整方块，原木竖直。注重轮廓、分层细节、立面节奏、材质搭配、挑檐、灯光与环境。房屋需保留至少两格高的正门通路，屋内可进入。对照图片造型和配色，检查所有边界。\n用户描述：`;
 
 export async function generate(input: RequestData, signal: AbortSignal) {
+  if (input.api) return planWithApi(input, signal);
   if (!(await loggedIn())) throw new InputError("请安装 Codex CLI 并通过 ChatGPT 登录，随后重试");
   return planWithCodex(input, signal, async (cwd, args, prompt) => {
     const task = run(executable!, args, {
@@ -88,6 +113,62 @@ export async function generate(input: RequestData, signal: AbortSignal) {
     task.child.stdin?.on("error", () => {}).end(prompt);
     await task;
   });
+}
+
+export async function planWithApi(input: RequestData, signal: AbortSignal, request = fetch) {
+  const { protocol, endpoint, key, model } = input.api!;
+  const anthropic = protocol === "anthropic";
+  const schema = z.toJSONSchema(input.context ? patch : blueprint.extend({ ops: patch.shape.ops }));
+  const system =
+    instructions + "\n输出必须符合以下 JSON Schema，不要附加其他文字。\n" + JSON.stringify(schema);
+  const content: unknown[] = [{ type: "text", text: editContext(input) + input.prompt }];
+  if (input.image) {
+    const [prefix, data] = input.image.split(",");
+    content.push(
+      anthropic
+        ? { type: "image", source: { type: "base64", media_type: prefix.slice(5, -7), data } }
+        : { type: "image_url", image_url: { url: input.image } },
+    );
+  }
+  const user = { role: "user", content: input.image ? content : editContext(input) + input.prompt };
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (anthropic) {
+    headers["anthropic-version"] = "2023-06-01";
+    headers["x-api-key"] = key;
+  } else if (key) headers.Authorization = "Bearer " + key;
+  try {
+    const response = await request(
+      endpoint.replace(/\/+$/, "") + (anthropic ? "/messages" : "/chat/completions"),
+      {
+        method: "POST",
+        headers,
+        redirect: "error",
+        signal: AbortSignal.any([signal, AbortSignal.timeout(300000)]),
+        body: JSON.stringify(
+          anthropic
+            ? { model, system, max_tokens: 8192, messages: [user] }
+            : { model, messages: [{ role: "system", content: system }, user] },
+        ),
+      },
+    );
+    if (!response.ok) throw new InputError("API 返回 HTTP " + response.status + "，请检查地址、模型和凭据");
+    const result = await response.json();
+    const text = anthropic
+      ? result?.content?.find((c: { type: string }) => c.type === "text")?.text
+      : result?.choices?.[0]?.message?.content;
+    if (typeof text !== "string" || text.length > 1000000) throw new InputError("API 未返回有效的蓝图文本");
+    const output = JSON.parse(
+      text
+        .trim()
+        .replace(/^\x60{3}(?:json)?\s*/i, "")
+        .replace(/\x60{3}$/, ""),
+    );
+    if (input.context) return { ...input.context, ops: patch.parse(output).ops };
+    return compile(blueprint.extend({ ops: patch.shape.ops }).parse(output)).plan;
+  } catch (err) {
+    if (err instanceof InputError) throw err;
+    throw new InputError(signal.aborted ? "已取消生成" : "API 连接失败或模型返回的 JSON 不符合蓝图要求");
+  }
 }
 
 type Invoke = (cwd: string, args: string[], prompt: string) => Promise<void>;
