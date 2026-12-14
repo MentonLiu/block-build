@@ -3,19 +3,31 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && vite build web --outDir ../dist/ui --emptyOutDir",
+    "start": "npm run build && node dist/src/start.js",
+    "test:ui": "npm run build && node dist/tests/ui.js",
     "m0": "npm run build && node dist/src/cli/m0.js",
     "test": "vitest run --dir tests"
   },
   "dependencies": {
     "@minecraft/creator-tools": "0.23.0",
-    "prismarine-nbt": "2.8.0"
+    "@modelcontextprotocol/sdk": "1.28.0",
+    "lucide": "^1.91.0",
+    "pngjs": "7.0.0",
+    "prismarine-nbt": "2.8.0",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "22",
+    "@types/three": "^0.187.0",
+    "playwright": "1.58.2",
     "typescript": "5.9.3",
+    "vite": "^8.4.2",
     "vitest": "^4.1.0"
   }
 }

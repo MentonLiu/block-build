@@ -5,7 +5,7 @@ import type { IBlockVolume } from "@minecraft/creator-tools/lib/minecraft/IBlock
 
 export type Volume = IBlockVolume & { size: { x: number; y: number; z: number } };
 
-// Only the two bundled M0 inputs are accepted. "_" is intentionally absent from key.
+// "_" is intentionally absent from key. Only validated builders supply block IDs.
 export function validate(volume: Volume) {
   const { size, key, blockLayersBottomToTop: layers } = volume;
   assert.deepEqual(volume.southWestBottom, { x: 0, y: 0, z: 0 });
