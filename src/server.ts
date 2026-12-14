@@ -1,3 +1,4 @@
+import {previewTexture} from "./textures.js";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { Conflict, Project } from "./project.js";
 import { readFile } from "node:fs/promises";
@@ -108,7 +109,7 @@ export function studio(planner = generate, status = loggedIn, project = new Proj
         } else if (url === "/" || /^\/assets\/[\w.-]+\.(js|css|svg)$/.test(url)) {
           path = join("dist/ui", url === "/" ? "index.html" : url);
         } else return json({ error: "未找到资源" }, 404);
-        const file = await readFile(path).catch(() => null);
+        const file = await readFile(path).catch(() => texture&&textures.has(texture)?previewTexture(texture):null);
         if (!file) return json({ error: "未找到资源" }, 404);
         res.writeHead(200, { "Content-Type": mime[extname(path)] });
         return res.end(file);

@@ -1,17 +1,17 @@
 import { once } from "node:events";
-import { existsSync } from "node:fs";
+
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { execFile } from "node:child_process";
+
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { promisify } from "node:util";
+import { checkWorld } from "./world-reader.js";
 import { expect, test } from "vitest";
 import { compile, type Blueprint, type Op } from "../src/blueprint.js";
 import { ids } from "../src/catalog.js";
 import { Project } from "../src/project.js";
 import { studio } from "../src/server.js";
 import { planWithCodex } from "../src/codex.js";
-import { exportWorld, python, worldFormat } from "../src/world.js";
+import { exportWorld, worldFormat } from "../src/world.js";
 
 const floor: Op = { op: "fill", block: "stone", from: [0, 0, 0], to: [9102, 1, 9102] };
 const plan: Blueprint = { name: "存档测试", size: [9102, 256, 9102], ops: [floor] };
@@ -123,8 +123,8 @@ test("edit planning uses current absolute coordinates and rejects escaping or st
   }
 });
 
-test.skipIf(!existsSync(python))(
-  "all save formats reopen in Amulet across region, section and partial chunk boundaries",
+test(
+  "独立读回三种格式的跨区域、高度和不足整区块的边界",
   async () => {
     const dir = await mkdtemp(join(tmpdir(), "BuildMC world "));
     try {
@@ -146,7 +146,7 @@ test.skipIf(!existsSync(python))(
       });
       const files = [];
       for (const fmt of worldFormat.options) files.push(await exportWorld(scene, fmt, dir, "BuildMC"));
-      await promisify(execFile)(python, ["-B", "tests/verify_world.py", ...files], { windowsHide: true });
+      for(const file of files)await checkWorld(file,dir);
     } finally {
       await rm(dir, { recursive: true, force: true, maxRetries: 3 });
     }
