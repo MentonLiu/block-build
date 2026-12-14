@@ -7,7 +7,6 @@ import { z } from "zod";
 import { InputError } from "./blueprint.js";
 import { workspace } from "./project.js";
 
-
 export const clients = z.enum(["claude", "codex", "zcode"]);
 type Client = z.infer<typeof clients>;
 const name = "block-build";

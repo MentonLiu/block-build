@@ -123,33 +123,29 @@ test("edit planning uses current absolute coordinates and rejects escaping or st
   }
 });
 
-test(
-  "独立读回三种格式的跨区域、高度和不足整区块的边界",
-  async () => {
-    const dir = await mkdtemp(join(tmpdir(), "BuildMC world "));
-    try {
-      const size = [513, 256, 19];
-      const scene = compile({
-        ...plan,
-        size,
-        ops: [
-          { ...floor, to: [513, 1, 19] },
-          { op: "carve", block: "air", from: [16, 0, 15], to: [17, 1, 16] },
-          { op: "fill", block: "gold_block", from: [511, 16, 5], to: size },
-          ...ids.map((block, i) => ({
-            ...floor,
-            block,
-            from: [i % 10, 1, Math.floor(i / 10)],
-            to: [(i % 10) + 1, 2, Math.floor(i / 10) + 1],
-          })),
-        ],
-      });
-      const files = [];
-      for (const fmt of worldFormat.options) files.push(await exportWorld(scene, fmt, dir, "BuildMC"));
-      for(const file of files)await checkWorld(file,dir);
-    } finally {
-      await rm(dir, { recursive: true, force: true, maxRetries: 3 });
-    }
-  },
-  60000,
-);
+test("独立读回三种格式的跨区域、高度和不足整区块的边界", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "BuildMC world "));
+  try {
+    const size = [513, 256, 19];
+    const scene = compile({
+      ...plan,
+      size,
+      ops: [
+        { ...floor, to: [513, 1, 19] },
+        { op: "carve", block: "air", from: [16, 0, 15], to: [17, 1, 16] },
+        { op: "fill", block: "gold_block", from: [511, 16, 5], to: size },
+        ...ids.map((block, i) => ({
+          ...floor,
+          block,
+          from: [i % 10, 1, Math.floor(i / 10)],
+          to: [(i % 10) + 1, 2, Math.floor(i / 10) + 1],
+        })),
+      ],
+    });
+    const files = [];
+    for (const fmt of worldFormat.options) files.push(await exportWorld(scene, fmt, dir, "BuildMC"));
+    for (const file of files) await checkWorld(file, dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+  }
+}, 60000);

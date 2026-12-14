@@ -37,7 +37,7 @@ export class Downloads {
       scene,
       format,
       directory,
-      "BuildMC-v" + revision,
+      "Block-Build-v" + revision,
       (n) => (job.done = n),
       job.controller.signal,
     )

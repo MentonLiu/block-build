@@ -11,7 +11,6 @@ export function suffix(format: WorldFormat) {
   return format === "mcworld" ? ".mcworld" : "-" + format + ".zip";
 }
 
-
 export async function exportWorld(
   scene: Scene,
   format: WorldFormat,
@@ -33,7 +32,6 @@ export async function exportWorld(
     const child = spawn(process.execPath, ["runtime/world.mjs", source, partial, format], {
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
-      
     });
     const stop = () => {
       child.kill();
