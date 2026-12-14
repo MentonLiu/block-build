@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BuildMC · 建筑工作台</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23629cff' d='M20 1 37 10 20 19 3 10z'/%3E%3Cpath fill='%232463ef' d='M3 12 19 21 19 39 3 30z'/%3E%3Cpath fill='%231747ca' d='M21 21 37 12 37 30 21 39z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+          <path fill="#629cff" d="M20 1 37 10 20 19 3 10z" />
+          <path fill="#2463ef" d="M3 12 19 21 19 39 3 30z" />
+          <path fill="#1747ca" d="M21 21 37 12 37 30 21 39z" />
+          <path fill="#fff" d="m10 16 5 2.8v5L10 21zM25 26l6-3.3v6L25 32z" />
+          <path fill="#bad9ff" d="M20 6 27 10 20 14 13 10z" /></svg
+        >BuildMC
+      </div>
+      <span class="divider"></span><span class="subtitle">建筑工作台</span>
+      <span id="sync" role="status" title="网页与 BuildMC MCP 共用当前建筑">正在同步</span>
+      <a id="mapLink" href="/#city" hidden>城市全景 ↗</a>
+      <div class="spacer"></div>
+      <span id="status" title="通过本机 Codex CLI 使用 ChatGPT 订阅"><i></i><span>检查 Codex</span></span>
+      <button id="open" class="outline"><i data-lucide="folder-open"></i><span>导入蓝图</span></button>
+      <input type="file" id="json" hidden accept=".json" />
+      <div class="split">
+        <button id="export" title="下载基岩版 .mcstructure">
+          <i data-lucide="download"></i><span>导出结构</span>
+        </button>
+        <button id="more" aria-label="更多导出选项" aria-expanded="false">
+          <i data-lucide="chevron-down"></i>
+        </button>
+        <div class="popup" id="menu" hidden>
+          <button data-format="java"><i data-lucide="download"></i>Java 存档 .zip</button>
+          <button data-format="mcworld"><i data-lucide="download"></i>基岩版 .mcworld</button>
+          <button data-format="bedrock"><i data-lucide="download"></i>基岩版 .zip</button>
+          <button id="save"><i data-lucide="file-json"></i>保存蓝图 JSON</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <section>
+          <div class="heading">
+            <h2><i data-lucide="sparkles"></i>AI 建造</h2>
+            <button id="history" class="subtle"><i data-lucide="history"></i>历史记录</button>
+          </div>
+          <div class="modes">
+            <button id="newBuild" class="active">新建</button>
+            <button id="revise">继续修改</button>
+            <button id="select" title="切换到俯视，拖动框选"><i data-lucide="scan"></i>框选</button>
+          </div>
+          <div id="turns" aria-live="polite" hidden></div>
+          <div id="region" hidden>
+            <div class="heading">
+              <strong>已附加选区</strong><button id="locate">定位选区</button
+              ><button id="unselect" aria-label="移除选区"><i data-lucide="x"></i></button>
+            </div>
+            <div id="coords"></div>
+            <small>坐标含两端，按 X、Y、Z 排列</small>
+          </div>
+          <div class="inputBox">
+            <textarea
+              id="prompt"
+              aria-label="建筑描述"
+              maxlength="2000"
+              placeholder="描述你想建造的结构，包括风格、尺寸、材料与细节…"
+            ></textarea>
+            <div><button id="clear">清空</button><span id="counter"></span></div>
+          </div>
+          <label id="drop" for="image">
+            <i data-lucide="image-plus"></i><span>添加参考图 <small>（可选）</small></span>
+            <input hidden type="file" id="image" accept="image/png,image/jpeg,image/webp" />
+          </label>
+          <div id="attachment" hidden>
+            <img alt="参考图" id="ref" /><span></span
+            ><button id="remove" aria-label="移除参考图"><i data-lucide="x"></i></button>
+          </div>
+          <button id="generate" title="向 Codex 提交描述及所选参考图 · Ctrl + Enter">
+            <i data-lucide="wand-sparkles"></i><span>生成结构</span>
+          </button>
+          <p id="progress" hidden role="status"></p>
+        </section>
+        <section class="library">
+          <div class="heading">
+            <h3>示例建筑</h3>
+            <span>点击预览</span>
+          </div>
+          <div id="examples"></div>
+        </section>
+        <div class="pack">
+          <i data-lucide="box"></i> 基岩版 · 原版材质 <span class="spacer"></span
+          ><button id="help" title="使用说明" aria-label="使用说明"><i data-lucide="circle-help"></i></button>
+        </div>
+      </aside>
+      <div id="stage">
+        <div id="canvas"></div>
+        <div class="info">
+          <div>
+            <h1 id="name"></h1>
+            <span id="source"></span>
+          </div>
+          <div class="stats">
+            <i data-lucide="scaling"></i
+            ><button id="resize" title="调整地图尺寸"><span id="dims"></span> · 调整</button><b></b
+            ><i data-lucide="blocks"></i><span id="total"></span>
+          </div>
+          <span id="warn" hidden></span>
+        </div>
+        <div class="tools">
+          <div class="bar views">
+            <button data-view="orbit" class="active"><i data-lucide="box"></i>3D 视图</button
+            ><button data-view="top">俯视</button><button data-view="front">正视</button
+            ><button id="fly" title="自由飞行">浏览</button>
+          </div>
+          <div class="bar">
+            <button id="grid" class="active" title="切换网格" aria-label="切换网格">
+              <i data-lucide="grid-3x3"></i>
+            </button>
+            <button id="light" title="切换日光" aria-label="切换日光"><i data-lucide="sun"></i></button>
+            <button id="expand" title="专注预览" aria-label="专注预览"><i data-lucide="maximize"></i></button>
+          </div>
+        </div>
+        <div id="flightInfo" class="bar" hidden></div>
+        <div id="selectHint" class="bar" hidden>在地图上拖动框选 · Esc 取消</div>
+        <div id="worldProgress" class="bar" hidden><span></span><button id="cancelWorld">取消</button></div>
+        <div class="bar zoom">
+          <button id="plus" aria-label="放大" title="放大"><i data-lucide="plus"></i></button>
+          <button id="minus" aria-label="缩小" title="缩小"><i data-lucide="minus"></i></button>
+          <button id="fit" aria-label="重置视角" title="重置视角"><i data-lucide="scan"></i></button>
+        </div>
+        <div class="bottom">
+          <button id="materials" class="bar"><i data-lucide="layers-3"></i>材料清单<span></span></button>
+          <div class="bar slice">
+            <i data-lucide="layers"></i><label for="layer">显示层高</label
+            ><input type="range" min="1" id="layer" /><output for="layer" id="height"></output>
+          </div>
+        </div>
+        <div class="hint" id="orbitHint">
+          <i data-lucide="mouse"></i>左键旋转 <b></b> 右键平移 <b></b> 滚轮缩放
+        </div>
+        <div class="hint" id="flyHint" hidden>
+          拖动转向 · WASD 移动 · Q / E 升降 · Shift 加速 · 滚轮调速 · Esc 退出
+        </div>
+        <div id="toast" hidden role="status"></div>
+      </div>
+    </main>
+    <dialog>
+      <div class="heading">
+        <h2></h2>
+        <button id="close" aria-label="关闭"><i data-lucide="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="./entry.ts"></script>
+  </body>
+</html>
