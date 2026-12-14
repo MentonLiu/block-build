@@ -55,3 +55,19 @@ test("replacing a roof preserves the lower layers and leaves the original immuta
   expect(() => editPlan(plan, { baseRevision: 1, remove: [1, 1] })).toThrow(/重复/);
   expect(() => editPlan(plan, { baseRevision: 1 })).toThrow(/变化/);
 });
+
+test("同名项目独立，重新打开后只更新对应项目，并拦截过期打开请求",()=>{
+ const p=new Project();
+ const commit=(source:string,index:number)=>p.publish({source,baseRevision:p.current.revision,plan:{...examples[index].plan,name:"测试"}})
+ commit("新建",0);
+ commit("对话修改",1);
+ commit("新建",2);
+ expect(p.files().files.map(f=>f.revision)).toEqual([3,2]);
+ p.open({revision:2,baseRevision:3});
+ expect(p.current.plan.size).toEqual(examples[1].plan.size);
+ commit("调整尺寸",0);
+ expect(p.files().files.map(f=>f.revision)).toEqual([5,3]);
+ expect(()=>p.open({revision:2,baseRevision:5})).toThrow(Conflict);
+ expect(()=>p.open({revision:3,baseRevision:4})).toThrow(Conflict);
+});
+

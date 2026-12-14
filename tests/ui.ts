@@ -75,6 +75,8 @@ try {
     });
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("http://127.0.0.1:" + (server.address() as AddressInfo).port);
+    await page.waitForSelector("#newFile");
+    await page.click("#continue");
     await page.waitForSelector(".example img[src]");
     await page.waitForSelector("#sync.live");
     assert.equal(await page.inputValue("#prompt"), examples[0].prompt);
@@ -291,6 +293,17 @@ try {
       );
       console.log("Tidebay city preview and download verified");
     }
+    await page.goto("http://127.0.0.1:"+port+"/");
+    await page.click("#newFile");
+    await page.fill("#fileName","离线新项目");
+    await page.click("#newForm .primary");
+    await page.waitForFunction(()=>document.querySelector("#name")?.textContent==="离线新项目");
+    await page.click("a.brand");
+    await page.fill("#find","离线新项目");
+    await page.waitForSelector("#recent button");
+    assert.equal(await page.locator("#recent button").count(),1);
+    await page.click("#recent button");
+    await page.waitForFunction(()=>document.querySelector("#name")?.textContent==="离线新项目");
     assert.deepEqual(errors, []);
     console.log("Edge UI verified · local planner · full structure", report.summary.counts);
   } finally {
