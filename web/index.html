@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>BuildMC · 建筑工作台</title>
+    <title>Block Build · 建筑工作台</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23629cff' d='M20 1 37 10 20 19 3 10z'/%3E%3Cpath fill='%232463ef' d='M3 12 19 21 19 39 3 30z'/%3E%3Cpath fill='%231747ca' d='M21 21 37 12 37 30 21 39z'/%3E%3C/svg%3E"
@@ -12,22 +12,22 @@
   </head>
   <body>
     <header>
-      <div class="brand">
+      <a href="/" class="brand" title="返回开始页">
         <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
           <path fill="#629cff" d="M20 1 37 10 20 19 3 10z" />
           <path fill="#2463ef" d="M3 12 19 21 19 39 3 30z" />
           <path fill="#1747ca" d="M21 21 37 12 37 30 21 39z" />
           <path fill="#fff" d="m10 16 5 2.8v5L10 21zM25 26l6-3.3v6L25 32z" />
           <path fill="#bad9ff" d="M20 6 27 10 20 14 13 10z" /></svg
-        >BuildMC
-      </div>
+        >Block Build
+      </a>
       <span class="divider"></span><span class="subtitle">建筑工作台</span>
-      <span id="sync" role="status" title="网页与 BuildMC MCP 共用当前建筑">正在同步</span>
+      <span id="sync" role="status" title="网页与 Block Build MCP 共用当前建筑">正在同步</span>
       <a id="mapLink" href="/#city" hidden>城市全景 ↗</a>
       <div class="spacer"></div>
       <span id="status" title="通过本机 Codex CLI 使用 ChatGPT 订阅"><i></i><span>检查 Codex</span></span>
       <button id="open" class="outline"><i data-lucide="folder-open"></i><span>导入蓝图</span></button>
-      <input type="file" id="json" hidden accept=".json" />
+      <input type="file" id="json" hidden accept=".json,.blockbuild" />
       <div class="split">
         <button id="export" title="下载基岩版 .mcstructure">
           <i data-lucide="download"></i><span>导出结构</span>
@@ -39,6 +39,7 @@
           <button data-format="java"><i data-lucide="download"></i>Java 存档 .zip</button>
           <button data-format="mcworld"><i data-lucide="download"></i>基岩版 .mcworld</button>
           <button data-format="bedrock"><i data-lucide="download"></i>基岩版 .zip</button>
+          <button id="projectSave"><i data-lucide="folder-open"></i>保存项目文件</button>
           <button id="save"><i data-lucide="file-json"></i>保存蓝图 JSON</button>
         </div>
       </div>
@@ -94,7 +95,7 @@
           <div id="examples"></div>
         </section>
         <div class="pack">
-          <i data-lucide="box"></i> 基岩版 · 原版材质 <span class="spacer"></span
+          <i data-lucide="box"></i> Java · 基岩版 <span class="spacer"></span
           ><button id="help" title="使用说明" aria-label="使用说明"><i data-lucide="circle-help"></i></button>
         </div>
       </aside>

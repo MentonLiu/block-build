@@ -32,7 +32,7 @@ const op = blueprint.shape.ops.element;
 const readOnly = { readOnlyHint: true, openWorldHint: false };
 const writes = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
 export const server = new McpServer(
-  { name: "buildmc", version: "0.3.0" },
+  { name: "block-build", version: "0.1.0-dev2" },
   {
     instructions:
       "Build and revise Minecraft Java and Bedrock maps directly from the user's text or images. Design the blueprint yourself. Use buildmc_get before editing. Web preview updates automatically. Never invoke a second model.",
@@ -50,7 +50,7 @@ async function available() {
   }).catch(() => null);
   if (!response) return false;
   const info = await response.json().catch(() => null);
-  if (info?.buildmc !== 1 || info?.maps !== 1 || info?.projectId !== projectId())
+  if (info?.buildmc !== 1 || info?.blockBuild !== 1 || info?.projectId !== projectId())
     throw new Error("预览端口被其他服务或旧版本占用，请先关闭冲突的服务");
   return true;
 }
@@ -106,7 +106,7 @@ function check(item: Snapshot, base: number) {
 function summary(item: Snapshot) {
   const { plan, solid, counts } = compile(item.plan);
   return {
-    preview,
+    preview:preview+"#editor",
     revision: item.revision,
     source: item.source,
     name: plan.name,

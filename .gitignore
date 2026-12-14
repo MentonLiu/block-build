@@ -5,3 +5,11 @@ coverage/
 resource_packs/
 *.tgz
 *.log
+release/
+__pycache__/
+*.pyc
+.env*
+*.blockbuild
+*.mcworld
+*.zip
+

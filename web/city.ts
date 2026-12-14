@@ -22,7 +22,7 @@ const get = async (file: string) => {
   return r;
 };
 export async function city() {
-  document.title = "潮汐湾 · BuildMC 城市全景";
+  document.title = "潮汐湾 · Block Build 城市全景";
   const brand = document.querySelector(".brand")!.outerHTML;
   document.body.className = "city";
   document.body.innerHTML = `<header>${brand}<span class="divider"></span><span class="subtitle">城市全景</span><div class="spacer"></div>

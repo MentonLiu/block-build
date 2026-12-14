@@ -83,7 +83,7 @@ button("help").onclick = () =>
     "使用说明",
     `输入描述，按需选择一张 PNG、JPEG 或 WebP 图片（最大 5 MB），点击「生成结构」。提交时会使用本机 Codex 订阅，并发送描述和所选图片。继续修改时会附带地图上下文和最近 8 轮请求。
 
-在 Codex 对话中要求使用 BuildMC 创建或修改建筑，网页会自动同步。选择示例、导入蓝图或恢复历史也会更新对话中的当前建筑。工作台在本机保存版本，不保存参考图。点击尺寸旁的「调整」可扩展地图。新建会创建独立地图。继续修改会在当前版本上追加操作。框选时拖动俯视地图，可调整起止坐标和高度。选区会同步给本机 MCP，移除选区可恢复全图修改。
+在 Codex 对话中要求使用 Block Build 创建或修改建筑，网页会自动同步。选择示例、导入蓝图或恢复历史也会更新对话中的当前建筑。工作台在本机保存版本，不保存参考图。点击尺寸旁的「调整」可扩展地图。新建会创建独立地图。继续修改会在当前版本上追加操作。框选时拖动俯视地图，可调整起止坐标和高度。选区会同步给本机 MCP，移除选区可恢复全图修改。
 
 拖动鼠标旋转，右键平移，滚轮缩放。降低显示层高可查看内部，导出始终保留完整结构。按 Esc 退出专注预览。
 
@@ -358,6 +358,7 @@ function display(item: Snapshot) {
 
   render(data, item.source, undefined, keepView);
   if (initial) {
+    if(item.revision>0)mode(true);
     fetch("/api/selection")
       .then((r) => r.json())
       .then((active) => {
@@ -567,6 +568,7 @@ function menu(open: boolean) {
   button("more").setAttribute("aria-expanded", String(open));
 }
 document.onclick = (e) => menu(button("more").contains(e.target as Node) && el("menu").hidden);
+button("projectSave").onclick=()=>download(new Blob([JSON.stringify(current.plan)],{type:"application/json"}),current.plan.name+".blockbuild");
 button("save").onclick = () =>
   download(
     new Blob([JSON.stringify(current.plan, null, 2)], { type: "application/json" }),

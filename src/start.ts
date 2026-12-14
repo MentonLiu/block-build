@@ -8,7 +8,7 @@ const url = "http://127.0.0.1:" + port + "/";
 const project = new Project(workspace);
 const server = studio(undefined, undefined, project);
 function openStudio() {
-  console.log("BuildMC  " + url);
+  console.log("Block Build  " + url);
   if (process.platform === "win32" && process.argv.includes("--open")) {
     execFile("explorer.exe", [url], { windowsHide: true }, () => {});
   }
@@ -18,7 +18,7 @@ server.on("error", async (error: NodeJS.ErrnoException) => {
     const info = await fetch(url + "api/workspace", { redirect: "error", signal: AbortSignal.timeout(1500) })
       .then((response) => response.json())
       .catch(() => null);
-    if (info?.maps === 1 && info?.projectId === project.id) {
+    if (info?.blockBuild === 1 && info?.projectId === project.id) {
       console.log("工作台已在运行。如需更新后端，请先关闭之前的服务。");
       return openStudio();
     }

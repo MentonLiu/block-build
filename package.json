@@ -1,6 +1,6 @@
 {
-  "name": "bulidmc",
-  "version": "0.1.0",
+  "name": "block-build",
+  "version": "0.1.0-dev2",
   "private": true,
   "type": "module",
   "engines": {

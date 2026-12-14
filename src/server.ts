@@ -68,10 +68,11 @@ export function studio(planner = generate, status = loggedIn, project = new Proj
         for (const client of subscribers) client.write(event());
       }
       if (req.method === "GET") {
-        if (url === "/api/workspace") return json({ buildmc: 1, maps: 1, projectId: project.id });
+        if (url === "/api/workspace") return json({ buildmc: 1, maps: 1, blockBuild:1, projectId: project.id });
         const job = /^\/api\/world\/([a-f0-9-]+)(\/file)?$/.exec(url);
         if (job) return await downloads.serve(job[1], !!job[2], res);
         if (url === "/api/selection") return json({ revision: project.current.revision, selection });
+        if(url==="/api/files")return json(project.files());
         if (url === "/api/current") return json(project.current);
         if (url === "/api/history") return json(project.recent());
         const revision = /^\/api\/revisions\/(\d+)$/.exec(url);
@@ -113,7 +114,7 @@ export function studio(planner = generate, status = loggedIn, project = new Proj
         ![
           "/api/generate",
           "/api/export",
-          "/api/current",
+          "/api/current","/api/open",
           "/api/world",
           "/api/cancel",
           "/api/selection",
@@ -122,6 +123,12 @@ export function studio(planner = generate, status = loggedIn, project = new Proj
         req.headers["x-buildmc"] !== "1"
       )
         return json({ error: "请求无效" }, 400);
+      if(url==="/api/open"){
+        const updated=project.open(await body(req));
+        selection=null;
+        for(const client of subscribers)client.write(event());
+        return json(updated);
+      }
       if (url === "/api/current") {
         const data = await body(req);
         const scoped = selection && data?.source === "MCP 修改";

@@ -1,0 +1,52 @@
+body.home{display:block;height:auto;background:#f6f8fc;color:#172844}
+.home header{background:white;padding:0 max(4vw,(100vw - 1120px)/2);gap:18px}
+.home header a{display:flex;align-items:center;text-decoration:none;gap:8px}
+#continue{color:#235fde;font-weight:600}
+.start{width:min(92%,1120px);margin:clamp(20px,4vh,48px) auto}
+.hero{border-radius:21px;position:relative;overflow:hidden;background:linear-gradient(110deg,#182f61,#224b9c 54%,#4788e6);color:#fff;min-height:280px;display:flex;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(27deg,transparent 0 27px,#ffffff1c 27px 28px),repeating-linear-gradient(-27deg,transparent 0 27px,#ffffff1c 27px 28px);mask-image:linear-gradient(90deg,transparent 20%,#000)}
+.hero .intro{padding:40px 5%;position:relative;z-index:1}
+.edition{color:#a6d7ff;font-size:12px;letter-spacing:2px;font-weight:700}
+.hero h1{margin:11px 0 9px;font-weight:750;letter-spacing:-.03em;font-size:clamp(29px,3.3vw,44px);max-width:none}
+.hero p{font-size:15px;color:#dbe9ff}
+.heroActions{margin-top:28px;display:flex;gap:12px}
+.heroActions button,.home .primary{padding:12px 21px;border-radius:9px;color:white;background:#ffffff17;border:1px solid #ffffff61;font-weight:600}
+.heroActions button:hover{background:#ffffff30}
+#newFile{background:#fff;color:#1d50ba}
+#newFile:hover{background:#e1efff}
+.island{position:absolute;width:41%;right:5%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 18px 14px #0e224655)}
+.island svg{display:block;width:100%}
+.panels{display:grid;grid-template-columns:1.5fr 1fr;gap:4%;margin-top:32px}
+.panels .heading{height:34px;margin-bottom:14px}
+.search{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dfe6f0;padding:6px 10px;color:#8092ab;border-radius:9px}
+.search input{width:118px;background:none;outline:none;border:none;font-size:13px;color:#314565}
+#templates,#recent{display:grid;gap:10px}
+#recent{max-height:410px;overflow:auto;scrollbar-width:thin}
+.panels button,.empty{border-radius:13px;border:1px solid #e0e7f0;display:flex;justify-content:flex-start;background:#fff;padding:11px 17px;gap:15px;text-align:left;min-height:80px}
+.panels button:hover{border-color:#91b4f6;background:#f9fcff}
+.panels button div{width:45px;height:45px;border-radius:10px;background:#e7f1ff;color:#3975df;display:grid;place-items:center}
+#recent button:nth-child(3n+2) div{background:#e4f6ee;color:#269f79}
+#recent button:nth-child(3n+3) div{background:#f0eaff;color:#815cc3}
+#recent button div svg{width:23px;height:23px}
+.panels button span{flex:1;min-width:0}
+.panels strong,.panels small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.panels strong{font-size:15px}
+.panels small,.panels time{font-size:12px;color:#73849c;font-weight:400}
+.panels small{margin-top:4px}
+.panels button>svg{color:#8ba1bc}
+#templates button{padding:6px 16px 6px 7px}
+#templates button div{background:#e8f3ff;width:92px;height:66px;overflow:hidden}
+#templates button:nth-child(2) div{background:#d9f2f6}
+#templates button:nth-child(3) div{background:#f7eee4}
+#templates svg:not(.lucide){width:122px;margin:-9px -15px}
+.empty{height:260px;align-items:center;justify-content:center;flex-direction:column;color:#8193ac;font-size:14px;border-style:dashed;background:#ffffff80}
+.empty svg{width:32px;height:32px}
+.home footer{color:#8496ad;font-size:12px;margin-top:32px;display:flex;justify-content:space-between}
+#newForm label{display:block;margin:10px 0;color:#43536b}
+#newForm input,#newForm select{width:100%;margin-top:6px;padding:9px 10px;border:1px solid #d3ddeb;border-radius:8px;background:#fafcff;font:inherit}
+.axes{display:flex;gap:10px}
+#newForm p{font-size:12px;color:#667999}
+.home .primary{width:100%;background:#2563eb;margin-top:18px}
+#startError{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#253044;color:white;padding:12px 20px;border-radius:10px}
+@media(max-width:800px){.panels{grid-template-columns:1fr;gap:24px}.island{right:-8%;width:52%}.hero .intro{padding:26px}.hero p{max-width:220px}.hero{min-height:240px}.home header{gap:9px}}
+@media(max-width:600px){.home header .brand{font-size:16px}.home header{font-size:12px}.home header .outline{border:0;padding:0}.home header .lucide{display:none}.hero .intro{padding:22px}.hero h1{font-size:26px}.island{width:64%;top:37%;right:-16%}.hero p{font-size:13px;max-width:56%}.heroActions button{padding:10px 16px}.panels time,.home footer span{display:none}.panels button{width:100%}.panels>div{min-width:0}.search input{width:84px}}
